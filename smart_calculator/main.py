@@ -1,61 +1,74 @@
 # main.py
-import sys
 from calculator import Calculator, eval_expression
 from operations import average, open_history, random_number
 
+HISTORY_FILE = "history.txt"
+
+HELP_TEXT = """=== Умный калькулятор ===
+Формат ввода: <число> <операция> <число>, например: 2 + 3
+Дополнительные команды:
+  avg <числа>      - среднее арифметическое
+  expr <выражение> - вычислить выражение целиком
+  rand             - случайное число от 0 до 1
+  hist             - показать историю операций
+  open             - открыть файл истории в Блокноте
+  clear            - очистить историю
+  q                - выход
+"""
+
+def calculate(calc, tokens):
+    """Выполняет команды с числовым результатом: avg, expr и «число операция число»."""
+    command, arguments = tokens[0], tokens[1:]
+    if command == "avg":
+        return "Результат: " + str(average([float(x) for x in arguments]))
+    if command == "expr":
+        return "Результат: " + str(eval_expression(" ".join(arguments)))
+    left, operation, right = tokens
+    result = calc.calculate(float(left), float(right), operation)
+    return "Ошибка вычисления" if result is None else "Результат: " + str(result)
+
+def execute(calc, tokens):
+    """Выполняет одну команду и возвращает текст результата.
+
+    Пустая строка означает, что выводить нечего.
+    """
+    command, arguments = tokens[0], tokens[1:]
+    if command in ("avg", "expr") or len(tokens) == 3:
+        return calculate(calc, tokens)
+    if arguments:
+        raise ValueError("Неизвестная команда")
+    if command == "hist":
+        return "\n".join(calc.history)
+    if command == "open":
+        open_history(HISTORY_FILE)
+    elif command == "rand":
+        return "Результат: " + str(random_number())
+    elif command == "clear":
+        calc.clear_history()
+    else:
+        raise ValueError("Неизвестная команда")
+    return ""
+
 def main():
     calc = Calculator()
-    calc.load_history("history.txt")
-    print("=== Умный калькулятор ===")
-    print("Формат ввода: <число> <операция> <число>, например: 2 + 3")
-    print("Дополнительные команды:")
-    print("  avg <числа>      - среднее арифметическое")
-    print("  expr <выражение> - вычислить выражение целиком")
-    print("  rand             - случайное число от 0 до 1")
-    print("  hist             - показать историю операций")
-    print("  open             - открыть файл истории в Блокноте")
-    print("  clear            - очистить историю")
-    print("  q                - выход")
+    calc.load_history(HISTORY_FILE)
+    print(HELP_TEXT, end="")
     while True:
         try:
             tokens = input("> ").split()
-            if tokens[0] == "avg":
-                print("Результат: " + str(average([float(x) for x in tokens[1:]])))
-            elif tokens[0] == "expr":
-                print("Результат: " + str(eval_expression(" ".join(tokens[1:]))))
-            elif len(tokens) == 1:
-                if tokens[0] == "q":
-                    break
-                elif tokens[0] == "hist":
-                    for item in calc.history:
-                        print(item)
-                elif tokens[0] == "open":
-                    open_history("history.txt")
-                elif tokens[0] == "rand":
-                    print("Результат: " + str(random_number()))
-                elif tokens[0] == "clear":
-                    calc.clear_history()
-                else:
-                    print("Неизвестная команда")
-            elif len(tokens) == 3:
-                a = float(tokens[0])
-                b = float(tokens[2])
-                result = calc.calculate(a, b, tokens[1])
-                if result == None:
-                    print("Ошибка вычисления")
-                else:
-                    print("Результат: " + str(result))
-            else:
-                print("Неверный формат")
+            if len(tokens) == 1 and tokens[0] == "q":
+                break
+            answer = execute(calc, tokens)
+            if answer:
+                print(answer)
         except (KeyboardInterrupt, EOFError):
             # Выход по Ctrl+C или при закрытом вводе.
             break
         except (ValueError, IndexError, ZeroDivisionError, SyntaxError) as error:
             # Ловим только ожидаемые ошибки ввода и вычислений.
             print("Ошибка ввода: " + str(error))
-            continue
-    calc.save_history("history.txt")
-    print("История сохранена в history.txt")
+    calc.save_history(HISTORY_FILE)
+    print("История сохранена в " + HISTORY_FILE)
 
 if __name__ == "__main__":
     main()

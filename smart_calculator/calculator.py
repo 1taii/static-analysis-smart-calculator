@@ -4,28 +4,25 @@ import operator
 import os
 from operations import add, subtract, multiply, divide
 
+# Операция -> функция, которая её вычисляет.
+OPERATIONS = {'+': add, '-': subtract, '*': multiply, '/': divide}
+
+ENCODING = 'utf-8'
+
 class Calculator:
     def __init__(self):
         self.history = []
     
     def calculate(self, a, b, operation):
-        result = None
-        if operation == '+':
-            result = add(a, b)
-        elif operation == '-':
-            result = subtract(a, b)
-        elif operation == '*':
-            result = multiply(a, b)
-        elif operation == '/':
-            try:
-                result = divide(a, b)
-            except ZeroDivisionError:
-                print("Error: Division by zero!")
-                return None
-        else:
+        operation_function = OPERATIONS.get(operation)
+        if operation_function is None:
             print("Unknown operation")
             return None
-        
+        try:
+            result = operation_function(a, b)
+        except ZeroDivisionError:
+            print("Error: Division by zero!")
+            return None
         self.history.append(f"{a} {operation} {b} = {result}")
         return result
     
@@ -33,20 +30,15 @@ class Calculator:
         self.history = []
     
     def save_history(self, filename):
-        with open(filename, 'w') as f:
+        # Файл закрывается автоматически, кодировка задана явно и не зависит от настроек ОС.
+        with open(filename, 'w', encoding=ENCODING) as f:
             for item in self.history:
                 f.write(item + '\n')
     
     def load_history(self, filename):
         if os.path.exists(filename):
-            with open(filename, 'r') as f:
+            with open(filename, 'r', encoding=ENCODING) as f:
                 self.history = [line.strip() for line in f.readlines()]
-
-# Неиспользуемая функция
-def unused_function():
-    x = 1
-    y = 2
-    return x + y
 
 # Разрешённые операции синтаксического дерева: арифметика над числами.
 _OPERATORS = {

@@ -1,4 +1,5 @@
-# main.py
+"""Точка входа приложения «Умный калькулятор»."""
+
 from calculator import Calculator, eval_expression
 from operations import average, open_history, random_number
 
@@ -16,18 +17,29 @@ HELP_TEXT = """=== Умный калькулятор ===
   q                - выход
 """
 
-def calculate(calc, tokens):
+
+def to_number(text: str) -> float:
+    """Преобразует текст в число; для нечислового текста выбрасывает ValueError."""
+    try:
+        return float(text)
+    except ValueError as error:
+        raise ValueError(f"«{text}» не является числом") from error
+
+
+def calculate(calc: Calculator, tokens: list[str]) -> str:
     """Выполняет команды с числовым результатом: avg, expr и «число операция число»."""
     command, arguments = tokens[0], tokens[1:]
     if command == "avg":
-        return "Результат: " + str(average([float(x) for x in arguments]))
+        numbers = [to_number(value) for value in arguments]
+        return f"Результат: {average(numbers)}"
     if command == "expr":
-        return "Результат: " + str(eval_expression(" ".join(arguments)))
+        return f"Результат: {eval_expression(' '.join(arguments))}"
     left, operation, right = tokens
-    result = calc.calculate(float(left), float(right), operation)
-    return "Ошибка вычисления" if result is None else "Результат: " + str(result)
+    result = calc.calculate(to_number(left), to_number(right), operation)
+    return "Ошибка вычисления" if result is None else f"Результат: {result}"
 
-def execute(calc, tokens):
+
+def execute(calc: Calculator, tokens: list[str]) -> str:
     """Выполняет одну команду и возвращает текст результата.
 
     Пустая строка означает, что выводить нечего.
@@ -42,14 +54,16 @@ def execute(calc, tokens):
     if command == "open":
         open_history(HISTORY_FILE)
     elif command == "rand":
-        return "Результат: " + str(random_number())
+        return f"Результат: {random_number()}"
     elif command == "clear":
         calc.clear_history()
     else:
         raise ValueError("Неизвестная команда")
     return ""
 
-def main():
+
+def main() -> None:
+    """Запускает приложение: читает команды до выхода и сохраняет историю."""
     calc = Calculator()
     calc.load_history(HISTORY_FILE)
     print(HELP_TEXT, end="")
@@ -64,11 +78,12 @@ def main():
         except (KeyboardInterrupt, EOFError):
             # Выход по Ctrl+C или при закрытом вводе.
             break
-        except (ValueError, IndexError, ZeroDivisionError, SyntaxError) as error:
+        except (ValueError, IndexError, ZeroDivisionError) as error:
             # Ловим только ожидаемые ошибки ввода и вычислений.
-            print("Ошибка ввода: " + str(error))
+            print(f"Ошибка ввода: {error}")
     calc.save_history(HISTORY_FILE)
-    print("История сохранена в " + HISTORY_FILE)
+    print(f"История сохранена в {HISTORY_FILE}")
+
 
 if __name__ == "__main__":
     main()

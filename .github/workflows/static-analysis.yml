@@ -28,23 +28,15 @@ jobs:
       - name: Установка анализаторов
         run: pip install -r requirements.txt
 
-      # Проверки не прерывают друг друга: разработчик сразу видит все замечания.
-      - name: Проверка форматирования
-        id: formatting
-        continue-on-error: true
-        run: black --check smart_calculator
+      # В CI и на компьютере разработчика код проходит одинаковые проверки:
+      # скрипт analyze.py запускает Black, Flake8, Pylint, Bandit и MyPy.
+      - name: Статический анализ
+        run: python analyze.py
 
       - name: Проверка запуска приложения
-        id: smoke
-        continue-on-error: true
         # Команда записана блоком: иначе двоеточие в "Результат: 5.0" YAML считает разделителем ключа.
         run: |
           printf '2 + 3\nq\n' | python smart_calculator/main.py | grep -q "Результат: 5.0"
-
-      - name: Статический анализ
-        id: analysis
-        continue-on-error: true
-        run: python analyze.py
 
       - name: Сохранение отчёта анализа
         if: always()
@@ -52,8 +44,3 @@ jobs:
         with:
           name: analysis-report-python-${{ matrix.python-version }}
           path: analysis_report.txt
-
-      # Итоговый статус job: провален, если провалена хотя бы одна проверка.
-      - name: Итоговая проверка
-        if: always() && (steps.formatting.outcome != 'success' || steps.smoke.outcome != 'success' || steps.analysis.outcome != 'success')
-        run: exit 1

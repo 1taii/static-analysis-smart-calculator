@@ -27,10 +27,7 @@ def average(numbers):
     # Проверка ввода обычным исключением: assert исчезает при запуске с флагом -O.
     if len(numbers) == 0:
         raise ValueError("Список чисел пуст")
-    total = 0
-    for n in numbers:
-        total += n
-    return total/len(numbers)
+    return sum(numbers)/len(numbers)
 
 def random_number():
     # Число не защищает никакие данные, поэтому предупреждение о слабом генераторе неприменимо.

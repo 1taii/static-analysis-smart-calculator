@@ -15,14 +15,15 @@ def multiply(a,b):
     return a*b
 
 def divide(a,b):
+    # Проверка делителя находится в одном месте — в самой операции.
     if b==0:
-        print("Division by zero!")
+        raise ZeroDivisionError("Division by zero!")
     return a/b
 
 def power(a: float, b: float) -> int:
     return math.pow(a,b)
 
-def average(numbers=[]):
+def average(numbers):
     # Проверка ввода обычным исключением: assert исчезает при запуске с флагом -O.
     if len(numbers) == 0:
         raise ValueError("Список чисел пуст")

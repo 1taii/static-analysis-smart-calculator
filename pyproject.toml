@@ -1,0 +1,4 @@
+# Настройка форматтера Black для проекта «Умный калькулятор».
+[tool.black]
+# Совпадает с max-line-length в .flake8.
+line-length = 100

@@ -47,8 +47,12 @@ def main():
                     print("Результат: " + str(result))
             else:
                 print("Неверный формат")
-        except:
-            print("Ошибка ввода")
+        except (KeyboardInterrupt, EOFError):
+            # Выход по Ctrl+C или при закрытом вводе.
+            break
+        except (ValueError, IndexError, ZeroDivisionError, SyntaxError) as error:
+            # Ловим только ожидаемые ошибки ввода и вычислений.
+            print("Ошибка ввода: " + str(error))
             continue
     calc.save_history("history.txt")
     print("История сохранена в history.txt")

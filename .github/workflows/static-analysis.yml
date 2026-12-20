@@ -32,7 +32,9 @@ jobs:
         run: black --check smart_calculator
 
       - name: Проверка запуска приложения
-        run: printf '2 + 3\nq\n' | python smart_calculator/main.py | grep -q "Результат: 5.0"
+        # Команда записана блоком: иначе двоеточие в "Результат: 5.0" YAML считает разделителем ключа.
+        run: |
+          printf '2 + 3\nq\n' | python smart_calculator/main.py | grep -q "Результат: 5.0"
 
       - name: Статический анализ
         run: python analyze.py

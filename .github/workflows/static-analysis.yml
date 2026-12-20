@@ -1,0 +1,45 @@
+# Статический анализ кода: запускается при каждом push в main и в каждом pull request.
+name: Static analysis
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  static-analysis:
+    runs-on: ubuntu-latest
+    strategy:
+      # Ошибки на одной версии Python не отменяют проверку остальных.
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - name: Получение кода
+        uses: actions/checkout@v4
+
+      - name: Установка Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Установка анализаторов
+        run: pip install -r requirements.txt
+
+      - name: Проверка форматирования
+        run: black --check smart_calculator
+
+      - name: Проверка запуска приложения
+        run: printf '2 + 3\nq\n' | python smart_calculator/main.py | grep -q "Результат: 5.0"
+
+      - name: Статический анализ
+        run: python analyze.py
+
+      - name: Сохранение отчёта анализа
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: analysis-report-python-${{ matrix.python-version }}
+          path: analysis_report.txt

@@ -17,10 +17,11 @@ class Calculator:
         elif operation == '*':
             result = multiply(a, b)
         elif operation == '/':
-            if b == 0:
+            try:
+                result = divide(a, b)
+            except ZeroDivisionError:
                 print("Error: Division by zero!")
                 return None
-            result = divide(a, b)
         else:
             print("Unknown operation")
             return None
